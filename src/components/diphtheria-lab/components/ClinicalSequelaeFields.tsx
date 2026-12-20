@@ -9,6 +9,7 @@ import TextInputField from "../fields/TextInputField";
 
 export interface ClinicalSequelaeFieldsProps {
   label?: string;
+  name?: string;
   value: ClinicalSequelae;
   onSelectionChange: (selected: ClinicalSequela[]) => void;
   onOtherChange: (value: string) => void;
@@ -21,6 +22,7 @@ export interface ClinicalSequelaeFieldsProps {
 
 export default function ClinicalSequelaeFields({
   label = "Clinical sequela",
+  name = "clinical-sequelae",
   value,
   onSelectionChange,
   onOtherChange,
@@ -36,7 +38,7 @@ export default function ClinicalSequelaeFields({
     <Box sx={{ minWidth: 0 }}>
       <CheckboxGroup
         label={label}
-        name="clinical-sequelae"
+        name={name}
         options={CLINICAL_SEQUELAE}
         value={value.selected}
         onChange={onSelectionChange}

@@ -164,6 +164,7 @@ export default function ThirtyDayFollowUpSection() {
                 {key === "sequelae" && (
                   <ClinicalSequelaeFields
                     label="Clinical sequela"
+                    name="thirtyDayFollowUp.sequelae.selected"
                     value={followUp.sequelae}
                     onSelectionChange={(selected: ClinicalSequela[]) =>
                       setField("thirtyDayFollowUp.sequelae.selected", selected)
