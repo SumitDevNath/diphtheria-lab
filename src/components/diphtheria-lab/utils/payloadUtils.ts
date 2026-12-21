@@ -1,4 +1,3 @@
-import { createInitialFormData } from "../constants/initialValues";
 import type {
   CaseContext,
   ClinicalSequelae,
@@ -8,6 +7,7 @@ import type {
   SpecimenCollectionData,
   ThirtyDayFollowUpData,
 } from "../types/diphtheriaLab.types";
+
 import { isFollowUpApplicable } from "./applicability";
 
 export type DiphtheriaLabPayload = Omit<
@@ -66,13 +66,6 @@ function cleanFollowUp(value: ThirtyDayFollowUpData): ThirtyDayFollowUpData {
 }
 
 function cleanSpecimen(value: SpecimenCollectionData): SpecimenCollectionData {
-  if (value.specimensCollected !== "yes") {
-    return {
-      ...createInitialFormData().specimenCollection,
-      specimensCollected: value.specimensCollected,
-    };
-  }
-
   const transportMedia = [...new Set(value.transportMedia)];
 
   return {

@@ -10,10 +10,12 @@ import { useDiphtheriaLabForm } from "../components/diphtheria-lab/hooks/useDiph
 import { createDiphtheriaLabPayload } from "../components/diphtheria-lab/utils/payloadUtils";
 import { scrollToFirstError } from "../components/diphtheria-lab/utils/scrollToError";
 import { validateDiphtheriaLabForm } from "../components/diphtheria-lab/utils/validation";
+
 import type {
   CaseContext,
   DiphtheriaLabFormData,
 } from "../components/diphtheria-lab/types/diphtheriaLab.types";
+
 import type { DiphtheriaLabPayload } from "../components/diphtheria-lab/utils/payloadUtils";
 
 export interface DiphtheriaLabDemoPageProps {
@@ -47,6 +49,7 @@ function FormContents({ onSubmit }: FormContentsProps) {
     if (readOnly || status === "submitting") return;
 
     const nextErrors = validateDiphtheriaLabForm(data, { caseContext });
+
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -56,6 +59,7 @@ function FormContents({ onSubmit }: FormContentsProps) {
     }
 
     const payload = createDiphtheriaLabPayload(data, caseContext);
+
     setStatus("submitting");
 
     try {
@@ -77,7 +81,7 @@ function FormContents({ onSubmit }: FormContentsProps) {
       onSubmit={handleSubmit}
       sx={{
         width: "100%",
-        maxWidth: 1440,
+        maxWidth: 1008,
         mx: "auto",
         px: { xs: 1, sm: 2, md: 3 },
         py: { xs: 1, sm: 2 },

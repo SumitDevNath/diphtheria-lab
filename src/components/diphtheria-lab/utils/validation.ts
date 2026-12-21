@@ -1,4 +1,5 @@
 import { FIELD_REQUIREMENTS, FORM_RULES } from "../constants/fieldRequirements";
+
 import type {
   CaseContext,
   DiphtheriaLabFormData,
@@ -6,6 +7,7 @@ import type {
   FieldRequirements,
   FormErrors,
 } from "../types/diphtheriaLab.types";
+
 import { isFieldApplicable, isFieldPath } from "./applicability";
 import { isDateBefore, isFutureDate, isValidDate } from "./dateUtils";
 
@@ -30,6 +32,7 @@ function readPath(data: DiphtheriaLabFormData, path: FieldPath): unknown {
   for (const segment of path.split(".")) {
     if (typeof value !== "object" || value === null) return undefined;
     if (!Object.hasOwn(value, segment)) return undefined;
+
     value = Reflect.get(value, segment);
   }
 
@@ -74,7 +77,6 @@ export function validateDiphtheriaLabForm(
 
   if (
     FORM_RULES.requireResultDateWhenNotProcessed &&
-    data.specimenCollection.specimensCollected === "yes" &&
     data.specimenCollection.labResult === "not_processed" &&
     data.specimenCollection.resultDate.trim() === ""
   ) {
@@ -104,10 +106,7 @@ export function validateDiphtheriaLabForm(
 
   const specimen = data.specimenCollection;
 
-  if (
-    specimen.specimensCollected === "yes" &&
-    isDateBefore(specimen.dateSentToLab, specimen.dateCollected)
-  ) {
+  if (isDateBefore(specimen.dateSentToLab, specimen.dateCollected)) {
     setError(
       errors,
       "specimenCollection.dateSentToLab",
@@ -117,10 +116,7 @@ export function validateDiphtheriaLabForm(
 
   const resultStartDate = specimen.dateSentToLab || specimen.dateCollected;
 
-  if (
-    specimen.specimensCollected === "yes" &&
-    isDateBefore(specimen.resultDate, resultStartDate)
-  ) {
+  if (isDateBefore(specimen.resultDate, resultStartDate)) {
     setError(
       errors,
       "specimenCollection.resultDate",

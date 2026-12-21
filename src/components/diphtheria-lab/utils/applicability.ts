@@ -3,6 +3,7 @@ import type {
   DiphtheriaLabFormData,
   FieldPath,
 } from "../types/diphtheriaLab.types";
+
 import { createInitialFormData } from "../constants/initialValues";
 
 function collectPaths(value: unknown, prefix = "", paths = new Set<string>()) {
@@ -63,8 +64,6 @@ export function isFieldApplicable(
     path !== "specimenCollection.specimensCollected"
   ) {
     const specimen = data.specimenCollection;
-
-    if (specimen.specimensCollected !== "yes") return false;
 
     if (path === "specimenCollection.otherTransportMedia") {
       return specimen.transportMedia.includes("other");

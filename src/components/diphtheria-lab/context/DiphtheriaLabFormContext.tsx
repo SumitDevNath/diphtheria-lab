@@ -1,14 +1,16 @@
 import { useMemo, useState, type ReactNode } from "react";
+
 import { FORM_RULES } from "../constants/fieldRequirements";
 import {
   createInitialFormData,
   createSequelae,
-  createSpecimenCollection,
 } from "../constants/initialValues";
+
 import {
   DiphtheriaLabFormContext,
   type LabFormContextValue,
 } from "../hooks/useDiphtheriaLabForm";
+
 import type {
   CaseContext,
   DiphtheriaLabFormData,
@@ -29,13 +31,13 @@ interface State {
 }
 
 const emptyCase: CaseContext = {};
+
 const isFollowUp = (key: string) => key.startsWith("thirtyDayFollowUp.");
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// Only write existing keys on a private copy of the form.
 function writeField(
   data: DiphtheriaLabFormData,
   path: FieldPath,
@@ -49,12 +51,14 @@ function writeField(
     if (!isObject(target) || !Object.hasOwn(target, key)) {
       throw new Error(`Invalid field path: ${path}`);
     }
+
     target = target[key];
   }
 
   if (!last || !isObject(target) || !Object.hasOwn(target, last)) {
     throw new Error(`Invalid field path: ${path}`);
   }
+
   target[last] = structuredClone(value);
 }
 
@@ -64,20 +68,7 @@ function normalize(
 ): State {
   const specimen = data.specimenCollection;
 
-  if (specimen.specimensCollected !== "yes") {
-    data.specimenCollection = {
-      ...createSpecimenCollection(),
-      specimensCollected: specimen.specimensCollected,
-    };
-
-    errors = Object.fromEntries(
-      Object.entries(errors).filter(
-        ([key]) =>
-          !key.startsWith("specimenCollection.") ||
-          key === "specimenCollection.specimensCollected",
-      ),
-    );
-  } else if (!specimen.transportMedia.includes("other")) {
+  if (!specimen.transportMedia.includes("other")) {
     specimen.otherTransportMedia = "";
     delete errors["specimenCollection.otherTransportMedia"];
   }
@@ -155,10 +146,8 @@ export function DiphtheriaLabFormProvider({
   );
 
   const [state, setState] = useState(() => structuredClone(initial));
-
   const followUpApplicable = caseContext.followUpApplicable ?? true;
 
-  // Keep entered follow-up data if the host temporarily disables the section.
   if (!followUpApplicable && Object.keys(state.errors).some(isFollowUp)) {
     const errors = Object.fromEntries(
       Object.entries(state.errors).filter(([key]) => !isFollowUp(key)),
@@ -176,14 +165,12 @@ export function DiphtheriaLabFormProvider({
 
       setField(path, input) {
         if (readOnly) return;
-
         if (!followUpApplicable && isFollowUp(path)) return;
 
         setState((prev) => {
           const next = structuredClone(prev);
 
           writeField(next.data, path, input);
-
           delete next.errors[path];
 
           return normalize(next, prev.data);
@@ -194,7 +181,12 @@ export function DiphtheriaLabFormProvider({
         if (readOnly) return;
 
         setState((prev) =>
-          normalize(structuredClone({ data: prev.data, errors: nextErrors })),
+          normalize(
+            structuredClone({
+              data: prev.data,
+              errors: nextErrors,
+            }),
+          ),
         );
       },
 
@@ -203,7 +195,6 @@ export function DiphtheriaLabFormProvider({
 
         setState((prev) => {
           const remaining = { ...prev.errors };
-
           delete remaining[path];
 
           return { ...prev, errors: remaining };
@@ -211,7 +202,9 @@ export function DiphtheriaLabFormProvider({
       },
 
       resetForm() {
-        if (!readOnly) setState(structuredClone(initial));
+        if (!readOnly) {
+          setState(structuredClone(initial));
+        }
       },
     };
   }, [state, readOnly, caseContext, followUpApplicable, initial]);

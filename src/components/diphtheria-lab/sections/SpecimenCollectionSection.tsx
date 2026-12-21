@@ -9,11 +9,13 @@ import {
 import { SECTION_TITLES } from "../constants/sectionConstants";
 import { useDiphtheriaLabForm } from "../hooks/useDiphtheriaLabForm";
 import type { FieldPath } from "../types/diphtheriaLab.types";
+
 import CheckboxGroup from "../fields/CheckboxGroup";
 import DateField from "../fields/DateField";
 import SingleChoiceField from "../fields/SingleChoiceField";
 import TextInputField from "../fields/TextInputField";
 import YesNoField from "../fields/YesNoField";
+
 import SectionCard from "../components/SectionCard";
 import SectionHeader from "../components/SectionHeader";
 import FieldContainer from "../components/FieldContainer";
@@ -22,8 +24,8 @@ export default function SpecimenCollectionSection() {
   const { data, errors, readOnly, setField } = useDiphtheriaLabForm();
 
   const specimen = data.specimenCollection;
-  const available = specimen.specimensCollected === "yes";
   const mediaOtherSelected = specimen.transportMedia.includes("other");
+
   const resultMinDate =
     specimen.dateSentToLab || specimen.dateCollected || undefined;
 
@@ -43,28 +45,12 @@ export default function SpecimenCollectionSection() {
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
-            md: "1.1fr 1fr 1fr 1.15fr",
+            md: "1fr 1fr 1fr",
           },
           gap: { xs: 2, md: 2.25 },
           alignItems: "start",
         }}
       >
-        <FieldContainer
-          error={Boolean(fieldError("specimenCollection.specimensCollected"))}
-          helperText={fieldError("specimenCollection.specimensCollected")}
-        >
-          <YesNoField
-            label="Specimen/s collected?"
-            name="specimenCollection.specimensCollected"
-            value={specimen.specimensCollected}
-            onChange={(value) =>
-              setField("specimenCollection.specimensCollected", value)
-            }
-            disabled={readOnly}
-            error={Boolean(fieldError("specimenCollection.specimensCollected"))}
-          />
-        </FieldContainer>
-
         <DateField
           label="Date specimen/s collected"
           name="specimenCollection.dateCollected"
@@ -74,7 +60,7 @@ export default function SpecimenCollectionSection() {
           }
           error={Boolean(fieldError("specimenCollection.dateCollected"))}
           helperText={fieldError("specimenCollection.dateCollected")}
-          disabled={!available || readOnly}
+          disabled={readOnly}
         />
 
         <DateField
@@ -87,7 +73,7 @@ export default function SpecimenCollectionSection() {
           minDate={specimen.dateCollected || undefined}
           error={Boolean(fieldError("specimenCollection.dateSentToLab"))}
           helperText={fieldError("specimenCollection.dateSentToLab")}
-          disabled={!available || readOnly}
+          disabled={readOnly}
         />
 
         <FieldContainer
@@ -101,7 +87,7 @@ export default function SpecimenCollectionSection() {
             onChange={(value) =>
               setField("specimenCollection.coldChain", value)
             }
-            disabled={!available || readOnly}
+            disabled={readOnly}
             error={Boolean(fieldError("specimenCollection.coldChain"))}
           />
         </FieldContainer>
@@ -127,7 +113,7 @@ export default function SpecimenCollectionSection() {
           onChange={(value) =>
             setField("specimenCollection.sampleTypes", value)
           }
-          disabled={!available || readOnly}
+          disabled={readOnly}
           error={Boolean(fieldError("specimenCollection.sampleTypes"))}
           helperText={fieldError("specimenCollection.sampleTypes")}
           compact
@@ -142,13 +128,13 @@ export default function SpecimenCollectionSection() {
             onChange={(value) =>
               setField("specimenCollection.transportMedia", value)
             }
-            disabled={!available || readOnly}
+            disabled={readOnly}
             error={Boolean(fieldError("specimenCollection.transportMedia"))}
             helperText={fieldError("specimenCollection.transportMedia")}
             compact
           />
 
-          {available && mediaOtherSelected && (
+          {mediaOtherSelected && (
             <Box sx={{ mt: 1, maxWidth: 460 }}>
               <TextInputField
                 label="Other transport media, specify"
@@ -189,7 +175,7 @@ export default function SpecimenCollectionSection() {
           options={LAB_RESULTS}
           value={specimen.labResult}
           onChange={(value) => setField("specimenCollection.labResult", value)}
-          disabled={!available || readOnly}
+          disabled={readOnly}
           error={Boolean(fieldError("specimenCollection.labResult"))}
           helperText={fieldError("specimenCollection.labResult")}
           columns={2}
@@ -203,7 +189,7 @@ export default function SpecimenCollectionSection() {
           minDate={resultMinDate}
           error={Boolean(fieldError("specimenCollection.resultDate"))}
           helperText={fieldError("specimenCollection.resultDate")}
-          disabled={!available || readOnly}
+          disabled={readOnly}
         />
       </Box>
     </SectionCard>
