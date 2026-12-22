@@ -1,5 +1,7 @@
 import { FIELD_REQUIREMENTS, FORM_RULES } from "../constants/fieldRequirements";
 
+import { RECEIPT_FIELDS } from "../constants/specimenConditionConstants";
+
 import type {
   CaseContext,
   DiphtheriaLabFormData,
@@ -12,6 +14,13 @@ import { isFieldApplicable, isFieldPath } from "./applicability";
 
 import { isDateBefore, isFutureDate, isValidDate } from "./dateUtils";
 
+import {
+  hasReceiptActivity,
+  isDispatched,
+  receiptPath,
+  validateSpecimenReceipt,
+} from "./specimenReceipt";
+
 const DATE_FIELDS: readonly FieldPath[] = [
   "specimenCollection.resultDate",
 
@@ -20,7 +29,6 @@ const DATE_FIELDS: readonly FieldPath[] = [
   "dischargeDetails.referralDate",
   "dischargeDetails.investigatedBy.date",
   "dischargeDetails.reportSentBy.date",
-
   "thirtyDayFollowUp.followUpDate",
   "thirtyDayFollowUp.deathDate",
   "thirtyDayFollowUp.followedUpBy.date",
@@ -46,9 +54,17 @@ function readPath(data: DiphtheriaLabFormData, path: FieldPath): unknown {
 }
 
 function isEmpty(value: unknown): boolean {
-  if (value === null || value === undefined) return true;
-  if (typeof value === "string") return value.trim() === "";
-  if (Array.isArray(value)) return value.length === 0;
+  if (value === null || value === undefined) {
+    return true;
+  }
+
+  if (typeof value === "string") {
+    return value.trim() === "";
+  }
+
+  if (Array.isArray(value)) {
+    return value.length === 0;
+  }
 
   return false;
 }
@@ -134,7 +150,6 @@ export function validateDiphtheriaLabForm(
           "specimenCollection.records",
           "Complete each specimen type and valid collection and sent dates in order.",
         );
-
         break;
       }
     }
@@ -152,6 +167,26 @@ export function validateDiphtheriaLabForm(
         "specimenCollection.resultDate",
         "Date of results must not precede specimen collection or dispatch.",
       );
+    }
+  }
+
+  for (const record of specimen.records) {
+    if (
+      !isDispatched(record) ||
+      !record.receipt ||
+      !hasReceiptActivity(record.receipt)
+    ) {
+      continue;
+    }
+
+    const receiptErrors = validateSpecimenReceipt(record, record.receipt);
+
+    for (const field of RECEIPT_FIELDS) {
+      const error = receiptErrors[field];
+
+      if (error) {
+        errors[receiptPath(record.id, field)] = error;
+      }
     }
   }
 

@@ -42,9 +42,18 @@ function cleanDischarge(value: DischargeDetailsData): DischargeDetailsData {
     referralDate: hasReferral ? value.referralDate : "",
     sequelae: hasSequelae
       ? cleanSequelae(value.sequelae)
-      : { selected: [], other: "" },
-    investigatedBy: { ...value.investigatedBy },
-    reportSentBy: { ...value.reportSentBy },
+      : {
+          selected: [],
+          other: "",
+        },
+
+    investigatedBy: {
+      ...value.investigatedBy,
+    },
+
+    reportSentBy: {
+      ...value.reportSentBy,
+    },
   };
 }
 
@@ -60,9 +69,18 @@ function cleanFollowUp(value: ThirtyDayFollowUpData): ThirtyDayFollowUpData {
     causeOfDeath: hasDeath ? value.causeOfDeath : "",
     sequelae: hasSequelae
       ? cleanSequelae(value.sequelae)
-      : { selected: [], other: "" },
-    followedUpBy: { ...value.followedUpBy },
-    reportSentBy: { ...value.reportSentBy },
+      : {
+          selected: [],
+          other: "",
+        },
+
+    followedUpBy: {
+      ...value.followedUpBy,
+    },
+
+    reportSentBy: {
+      ...value.reportSentBy,
+    },
   };
 }
 
@@ -78,7 +96,7 @@ function cleanSpecimen(value: SpecimenCollectionData): SpecimenCollectionData {
 
   return {
     ...value,
-    records: value.records.map((record) => ({ ...record })),
+    records: value.records.map((record) => structuredClone(record)),
     sampleTypes: [...new Set(value.sampleTypes)],
     transportMedia,
     otherTransportMedia: transportMedia.includes("other")

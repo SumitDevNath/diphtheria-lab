@@ -1,5 +1,4 @@
 import { useMemo, useState, type ReactNode } from "react";
-
 import { FORM_RULES } from "../constants/fieldRequirements";
 
 import {
@@ -7,10 +6,20 @@ import {
   createSequelae,
 } from "../constants/initialValues";
 
+import { RECEIPT_FIELDS } from "../constants/specimenConditionConstants";
+
 import {
   DiphtheriaLabFormContext,
   type LabFormContextValue,
 } from "../hooks/useDiphtheriaLabForm";
+
+import {
+  createSpecimenReceipt,
+  isDispatched,
+  receiptPath,
+  validateSpecimenReceipt,
+} from "../utils/specimenReceipt";
+
 import { isFieldPath } from "../utils/applicability";
 
 import type {
@@ -69,6 +78,10 @@ function normalize(
   previous?: DiphtheriaLabFormData,
 ): State {
   const specimen = data.specimenCollection;
+
+  if (specimen.records.some(isDispatched)) {
+    specimen.specimensCollected = "yes";
+  }
 
   if (specimen.specimensCollected !== "yes") {
     for (const key of Object.keys(errors)) {
@@ -170,7 +183,10 @@ export function DiphtheriaLabFormProvider({
       Object.entries(state.errors).filter(([key]) => !isFollowUp(key)),
     );
 
-    setState({ ...state, errors });
+    setState({
+      ...state,
+      errors,
+    });
   }
 
   const value = useMemo<LabFormContextValue>(() => {
@@ -182,15 +198,118 @@ export function DiphtheriaLabFormProvider({
 
       setField(path, input) {
         if (readOnly) return;
-        if (!followUpApplicable && isFollowUp(path)) return;
+
+        if (!followUpApplicable && isFollowUp(path)) {
+          return;
+        }
 
         setState((prev) => {
           const next = structuredClone(prev);
 
-          writeField(next.data, path, input);
+          if (path === "specimenCollection.records") {
+            const existing = prev.data.specimenCollection.records;
+
+            const records = input.map((record) => {
+              const old = existing.find((item) => item.id === record.id);
+
+              return old && isDispatched(old) ? old : record;
+            });
+
+            for (const old of existing.filter(isDispatched)) {
+              if (!records.some((item) => item.id === old.id)) {
+                records.push(old);
+              }
+            }
+
+            writeField(next.data, path, records);
+          } else {
+            writeField(next.data, path, input);
+          }
+
           delete next.errors[path];
 
           return normalize(next, prev.data);
+        });
+      },
+
+      updateReceipt(id, changes) {
+        if (readOnly) return;
+
+        setState((prev) => {
+          const next = structuredClone(prev);
+
+          const record = next.data.specimenCollection.records.find(
+            (item) => item.id === id,
+          );
+
+          if (
+            !record ||
+            !isDispatched(record) ||
+            record.receipt?.confirmed ||
+            record.status === "rejected"
+          ) {
+            return prev;
+          }
+
+          record.receipt = {
+            ...(record.receipt ?? createSpecimenReceipt(id)),
+
+            ...changes,
+          };
+
+          const receiptErrors = validateSpecimenReceipt(record, record.receipt);
+
+          for (const field of RECEIPT_FIELDS) {
+            const path = receiptPath(id, field);
+
+            if (!receiptErrors[field]) {
+              delete next.errors[path];
+            } else if (next.errors[path]) {
+              next.errors[path] = receiptErrors[field];
+            }
+          }
+
+          return next;
+        });
+      },
+
+      confirmReceipt(id) {
+        if (readOnly) return;
+
+        setState((prev) => {
+          const next = structuredClone(prev);
+
+          const record = next.data.specimenCollection.records.find(
+            (item) => item.id === id,
+          );
+
+          if (
+            !record ||
+            !isDispatched(record) ||
+            !record.receipt ||
+            record.receipt.confirmed ||
+            record.status === "rejected"
+          ) {
+            return prev;
+          }
+
+          const errors = validateSpecimenReceipt(record, record.receipt);
+
+          if (Object.keys(errors).length > 0) {
+            return prev;
+          }
+
+          record.receipt.confirmed = true;
+
+          if (record.receipt.disposition === "rejected") {
+            record.status = "rejected";
+          }
+
+          for (const field of RECEIPT_FIELDS) {
+            delete next.errors[receiptPath(id, field)];
+          }
+
+          return next;
         });
       },
 
@@ -211,7 +330,10 @@ export function DiphtheriaLabFormProvider({
         if (readOnly) return;
 
         setState((prev) => {
-          const remaining = { ...prev.errors };
+          const remaining = {
+            ...prev.errors,
+          };
+
           delete remaining[path];
 
           return {

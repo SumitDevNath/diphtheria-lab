@@ -4,6 +4,7 @@ import type {
   DiphtheriaLabFormData,
   FieldPath,
   FormErrors,
+  ReceiptInput,
 } from "../types/diphtheriaLab.types";
 
 type ValueAt<T, P extends string> = P extends `${infer K}.${infer Rest}`
@@ -25,6 +26,8 @@ export interface LabFormContextValue {
   caseContext: CaseContext;
   followUpApplicable: boolean;
   setField: (...change: FieldChange) => void;
+  updateReceipt: (id: string, changes: Partial<ReceiptInput>) => void;
+  confirmReceipt: (id: string) => void;
   setErrors: (errors: FormErrors) => void;
   clearError: (path: FieldPath) => void;
   resetForm: () => void;

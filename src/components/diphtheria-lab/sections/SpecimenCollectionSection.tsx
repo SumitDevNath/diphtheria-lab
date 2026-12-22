@@ -1,17 +1,19 @@
 import {
   Box,
+  Divider,
+  Typography,
+  FormControlLabel,
+  Switch,
+  MenuItem,
+  TextField,
   Button,
   Chip,
-  Divider,
-  FormControlLabel,
-  MenuItem,
-  Switch,
-  TextField,
-  Typography,
 } from "@mui/material";
 
-import Add from "@mui/icons-material/Add";
 import BloodtypeOutlined from "@mui/icons-material/BloodtypeOutlined";
+
+import Add from "@mui/icons-material/Add";
+
 import ScienceOutlined from "@mui/icons-material/ScienceOutlined";
 
 import {
@@ -32,6 +34,8 @@ import type {
 
 import { isDateBefore, isFutureDate, isValidDate } from "../utils/dateUtils";
 
+import { isDispatched } from "../utils/specimenReceipt";
+
 import CheckboxGroup from "../fields/CheckboxGroup";
 import DateField from "../fields/DateField";
 import SingleChoiceField from "../fields/SingleChoiceField";
@@ -46,13 +50,7 @@ export default function SpecimenCollectionSection() {
 
   const specimen = data.specimenCollection;
 
-  const available = specimen.specimensCollected === "yes";
-
   const mediaOtherSelected = specimen.transportMedia.includes("other");
-
-  const recordError = errors["specimenCollection.records"];
-
-  const fieldError = (path: FieldPath) => errors[path];
 
   const resultMinDate = specimen.records
     .map((record) => record.dateSentToLab || record.dateCollected)
@@ -66,27 +64,58 @@ export default function SpecimenCollectionSection() {
     )
     .at(-1);
 
+  const available = specimen.specimensCollected === "yes";
+
+  const recordError = errors["specimenCollection.records"];
+
+  // ==================================================
+  // UPDATE RECORD
+  // ==================================================
+
   function updateRecord(id: string, changes: Partial<SpecimenRecord>) {
     setField(
       "specimenCollection.records",
+
       specimen.records.map((record) =>
-        record.id === id ? { ...record, ...changes } : record,
+        record.id === id
+          ? {
+              ...record,
+              ...changes,
+            }
+          : record,
       ),
     );
   }
 
+  // ==================================================
+  // ADD RECORD
+  // ==================================================
+
   function addRecord() {
-    setField("specimenCollection.records", [
-      ...specimen.records,
-      {
-        id: crypto.randomUUID(),
-        type: null,
-        dateCollected: "",
-        dateSentToLab: "",
-        status: "draft",
-      },
-    ]);
+    setField(
+      "specimenCollection.records",
+
+      [
+        ...specimen.records,
+
+        {
+          id: crypto.randomUUID(),
+
+          type: null,
+
+          dateCollected: "",
+
+          dateSentToLab: "",
+
+          status: "draft",
+        },
+      ],
+    );
   }
+
+  // ==================================================
+  // SPECIMEN TYPE AVAILABILITY
+  // ==================================================
 
   function canSelectType(type: SpecimenType, id: string) {
     return !specimen.records.some(
@@ -97,38 +126,57 @@ export default function SpecimenCollectionSection() {
     );
   }
 
+  const fieldError = (path: FieldPath) => errors[path];
+
   return (
     <SectionCard
       aria-labelledby="specimen-collection-title"
       sx={{
         borderColor: "#E5EEFF",
+
         borderRadius: "16px",
-        p: { xs: 2, sm: 2.5 },
+
+        p: {
+          xs: 2,
+          sm: 2.5,
+        },
+
         color: "#0B1C30",
       }}
     >
       <SectionHeader
         id="specimen-collection-title"
         title={SECTION_TITLES.specimenCollection}
-        icon={<ScienceOutlined sx={{ color: "#0058BD" }} />}
+        icon={
+          <ScienceOutlined
+            sx={{
+              color: "#0058BD",
+            }}
+          />
+        }
       />
 
       <Divider
         sx={{
           mt: 2,
+
           mb: 2.5,
+
           borderColor: "#C5C6CF",
         }}
       />
+
+      {/* Specimen Availability */}
 
       <FormControlLabel
         control={
           <Switch
             checked={available}
-            disabled={readOnly}
+            disabled={readOnly || specimen.records.some(isDispatched)}
             onChange={(_, checked) => {
               setField(
                 "specimenCollection.specimensCollected",
+
                 checked ? "yes" : "no",
               );
 
@@ -141,207 +189,243 @@ export default function SpecimenCollectionSection() {
         label="Is specimen available for this case?"
       />
 
+      {/* Specimen Collection Records */}
+
       {available && (
         <Box sx={{ mt: 2 }}>
-          <Typography variant="body2" sx={{ mb: 2 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              mb: 2,
+            }}
+          >
             Select a specimen type to record its collection and sent dates. A
             rejected specimen remains listed and its type can be collected
             again.
           </Typography>
 
           {recordError && (
-            <Typography color="error" role="alert" sx={{ mb: 1 }}>
+            <Typography
+              color="error"
+              role="alert"
+              sx={{
+                mb: 1,
+              }}
+            >
               {recordError}
             </Typography>
           )}
 
-          {specimen.records.map((record, index) => {
-            const typeLabel = SAMPLE_TYPES.find(
-              (item) => item.value === record.type,
-            )?.label;
+          {specimen.records.map((record, index) => (
+            <Box
+              key={record.id}
+              sx={{
+                border: "1px solid #C5C6CF",
 
-            const invalidForCollection =
-              !record.type ||
-              !record.dateCollected ||
-              !record.dateSentToLab ||
-              !isValidDate(record.dateCollected) ||
-              !isValidDate(record.dateSentToLab) ||
-              isFutureDate(record.dateCollected) ||
-              isFutureDate(record.dateSentToLab) ||
-              isDateBefore(record.dateSentToLab, record.dateCollected);
+                borderRadius: "24px",
 
-            return (
+                p: 2,
+
+                mb: 2,
+              }}
+            >
+              {/* Record Header */}
+
               <Box
-                key={record.id}
                 sx={{
-                  border: "1px solid #C5C6CF",
-                  borderRadius: "24px",
-                  p: 2,
+                  display: "flex",
+
+                  alignItems: "center",
+
+                  flexWrap: "wrap",
+
+                  gap: 1,
+
                   mb: 2,
                 }}
               >
-                <Box
+                <BloodtypeOutlined
                   sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: 1,
-                    mb: 2,
+                    color: "#0058BD",
+
+                    fontSize: 20,
+                  }}
+                />
+
+                <Typography
+                  component="h3"
+                  sx={{
+                    fontSize: 14,
+
+                    fontWeight: 700,
                   }}
                 >
-                  <BloodtypeOutlined
-                    sx={{
-                      color: "#0058BD",
-                      fontSize: 20,
-                    }}
-                  />
+                  Specimen #{index + 1}
+                  {record.type
+                    ? ` — ${
+                        SAMPLE_TYPES.find((item) => item.value === record.type)
+                          ?.label ?? ""
+                      }`
+                    : ""}
+                </Typography>
 
-                  <Typography
-                    component="h3"
-                    sx={{
-                      fontSize: 14,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Specimen #{index + 1}
-                    {typeLabel ? ` — ${typeLabel}` : ""}
-                  </Typography>
+                {record.status === "rejected" && (
+                  <Chip label="Rejected" color="error" size="small" />
+                )}
 
-                  {record.status === "rejected" && (
-                    <Chip label="Rejected" color="error" size="small" />
-                  )}
-
-                  {record.status === "collected" && (
-                    <Chip label="Sent to Lab" color="success" size="small" />
-                  )}
-                </Box>
-
-                <Box
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: {
-                      xs: "1fr",
-                      md: "repeat(3, minmax(0, 1fr))",
-                    },
-                    gap: 2,
-                  }}
-                >
-                  <TextField
-                    select
-                    label="Specimen Type"
-                    value={record.type ?? ""}
-                    required
-                    fullWidth
+                {record.status === "collected" && (
+                  <Chip
+                    label={
+                      record.receipt?.confirmed ? "Accepted" : "Sent to Lab"
+                    }
+                    color="success"
                     size="small"
-                    disabled={readOnly || record.status !== "draft"}
-                    onChange={(event) => {
-                      const option = SAMPLE_TYPES.find(
-                        (item) => item.value === event.target.value,
-                      );
+                  />
+                )}
+              </Box>
 
-                      if (option && canSelectType(option.value, record.id)) {
-                        updateRecord(record.id, {
+              {/* Specimen Inputs */}
+
+              <Box
+                sx={{
+                  display: "grid",
+
+                  gridTemplateColumns: {
+                    xs: "1fr",
+
+                    md: `
+                            repeat(3, minmax(0, 1fr))
+                          `,
+                  },
+
+                  gap: 2,
+                }}
+              >
+                <TextField
+                  select
+                  label="Specimen Type"
+                  value={record.type ?? ""}
+                  required
+                  fullWidth
+                  size="small"
+                  disabled={readOnly || record.status !== "draft"}
+                  onChange={(event) => {
+                    const option = SAMPLE_TYPES.find(
+                      (item) => item.value === event.target.value,
+                    );
+
+                    if (option && canSelectType(option.value, record.id)) {
+                      updateRecord(
+                        record.id,
+
+                        {
                           type: option.value,
-                        });
-                      }
-                    }}
-                  >
-                    {SAMPLE_TYPES.map((option) => (
-                      <MenuItem
-                        key={option.value}
-                        value={option.value}
-                        disabled={!canSelectType(option.value, record.id)}
-                      >
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-
-                  <DateField
-                    label="Date Collected"
-                    value={record.dateCollected}
-                    onChange={(value) =>
-                      updateRecord(record.id, {
-                        dateCollected: value,
-                      })
+                        },
+                      );
                     }
-                    required
-                    disabled={readOnly || record.status !== "draft"}
-                  />
-
-                  <DateField
-                    label="Date Sent to Lab"
-                    value={record.dateSentToLab}
-                    onChange={(value) =>
-                      updateRecord(record.id, {
-                        dateSentToLab: value,
-                      })
-                    }
-                    minDate={record.dateCollected || undefined}
-                    required
-                    disabled={readOnly || record.status !== "draft"}
-                  />
-                </Box>
-
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    gap: 1,
-                    mt: 2,
-                    flexWrap: "wrap",
                   }}
                 >
-                  {record.status === "draft" && (
-                    <Button
-                      size="small"
-                      variant="contained"
-                      disabled={readOnly || invalidForCollection}
-                      onClick={() =>
-                        updateRecord(record.id, {
-                          status: "collected",
-                        })
-                      }
+                  {SAMPLE_TYPES.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      value={option.value}
+                      disabled={!canSelectType(option.value, record.id)}
                     >
-                      Collected
-                    </Button>
-                  )}
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
 
-                  {record.status === "collected" && (
-                    <Button
-                      size="small"
-                      color="error"
-                      disabled={readOnly}
-                      onClick={() =>
-                        updateRecord(record.id, {
-                          status: "rejected",
-                        })
-                      }
-                    >
-                      Mark rejected
-                    </Button>
-                  )}
+                <DateField
+                  label="Date Collected"
+                  value={record.dateCollected}
+                  onChange={(value) =>
+                    updateRecord(record.id, {
+                      dateCollected: value,
+                    })
+                  }
+                  required
+                  disabled={readOnly || record.status !== "draft"}
+                />
 
-                  {record.status === "draft" && (
-                    <Button
-                      size="small"
-                      disabled={readOnly}
-                      onClick={() =>
-                        setField(
-                          "specimenCollection.records",
-                          specimen.records.filter(
-                            (item) => item.id !== record.id,
-                          ),
-                        )
-                      }
-                    >
-                      Remove
-                    </Button>
-                  )}
-                </Box>
+                <DateField
+                  label="Date Sent to Lab"
+                  value={record.dateSentToLab}
+                  onChange={(value) =>
+                    updateRecord(record.id, {
+                      dateSentToLab: value,
+                    })
+                  }
+                  minDate={record.dateCollected || undefined}
+                  required
+                  disabled={readOnly || record.status !== "draft"}
+                />
               </Box>
-            );
-          })}
+
+              {/* Collection Actions */}
+
+              <Box
+                sx={{
+                  display: "flex",
+
+                  justifyContent: "flex-end",
+
+                  gap: 1,
+
+                  mt: 2,
+
+                  flexWrap: "wrap",
+                }}
+              >
+                {record.status === "draft" && (
+                  <Button
+                    size="small"
+                    variant="contained"
+                    disabled={
+                      readOnly ||
+                      !record.type ||
+                      !record.dateCollected ||
+                      !record.dateSentToLab ||
+                      !isValidDate(record.dateCollected) ||
+                      !isValidDate(record.dateSentToLab) ||
+                      isFutureDate(record.dateCollected) ||
+                      isFutureDate(record.dateSentToLab) ||
+                      isDateBefore(
+                        record.dateSentToLab,
+
+                        record.dateCollected,
+                      )
+                    }
+                    onClick={() =>
+                      updateRecord(record.id, {
+                        status: "collected",
+                      })
+                    }
+                  >
+                    Collected
+                  </Button>
+                )}
+
+                {record.status === "draft" && (
+                  <Button
+                    size="small"
+                    disabled={readOnly}
+                    onClick={() =>
+                      setField(
+                        "specimenCollection.records",
+
+                        specimen.records.filter(
+                          (item) => item.id !== record.id,
+                        ),
+                      )
+                    }
+                  >
+                    Remove
+                  </Button>
+                )}
+              </Box>
+            </Box>
+          ))}
 
           <Button
             name="specimenCollection.records"
@@ -358,6 +442,7 @@ export default function SpecimenCollectionSection() {
             onClick={addRecord}
             sx={{
               textTransform: "none",
+
               fontWeight: 700,
             }}
           >
@@ -366,18 +451,31 @@ export default function SpecimenCollectionSection() {
         </Box>
       )}
 
+      {/* ========================================= */}
+      {/* TRANSPORT MEDIA AND LAB RESULTS           */}
+      {/* ========================================= */}
+
       {available && (
         <Box
           sx={{
             mt: 2,
+
             border: "1px solid #C5C6CF",
+
             borderRadius: "24px",
-            p: 2,
+
+            p: {
+              xs: 2,
+              sm: 2,
+            },
+
             minWidth: 0,
 
             "& .MuiFormLabel-root": {
               fontSize: 14,
+
               fontWeight: 700,
+
               color: "#0B1C30",
             },
 
@@ -387,8 +485,11 @@ export default function SpecimenCollectionSection() {
 
             "& .MuiFormControlLabel-root": {
               border: 0,
+
               backgroundColor: "transparent",
+
               px: 0,
+
               mr: 1.5,
             },
 
@@ -400,8 +501,11 @@ export default function SpecimenCollectionSection() {
           <Box
             sx={{
               display: "flex",
+
               alignItems: "center",
+
               flexWrap: "wrap",
+
               gap: 1.5,
             }}
           >
@@ -422,8 +526,14 @@ export default function SpecimenCollectionSection() {
             {mediaOtherSelected && (
               <Box
                 sx={{
-                  width: { xs: "100%", sm: 210 },
-                  mt: { sm: 2 },
+                  width: {
+                    xs: "100%",
+                    sm: 210,
+                  },
+
+                  mt: {
+                    sm: 2,
+                  },
                 }}
               >
                 <TextInputField
@@ -466,7 +576,9 @@ export default function SpecimenCollectionSection() {
 
               "& [role='radiogroup']": {
                 display: "flex",
+
                 flexWrap: "wrap",
+
                 columnGap: 1,
               },
             }}
@@ -489,7 +601,12 @@ export default function SpecimenCollectionSection() {
           <Box
             sx={{
               mt: 2,
-              width: { xs: "100%", sm: 230 },
+
+              width: {
+                xs: "100%",
+
+                sm: 230,
+              },
             }}
           >
             <DateField

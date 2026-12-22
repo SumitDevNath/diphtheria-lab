@@ -17,12 +17,37 @@ export type DiphtheriaLabResult = OptionValue<typeof LAB_RESULTS> | null;
 export type DischargeOutcome = OptionValue<typeof DISCHARGE_OUTCOMES>;
 export type FollowUpOutcome = OptionValue<typeof FOLLOW_UP_OUTCOMES>;
 export type ClinicalSequela = OptionValue<typeof CLINICAL_SEQUELAE>;
+export type ConditionAnswer = YesNo | "unknown";
+export type SpecimenDisposition = "accepted" | "rejected" | null;
+export interface SpecimenReceipt {
+  specimenRecordId: string;
+  dateReceived: string;
+  correctlyLabelled: ConditionAnswer;
+  appropriateTransportMedium: ConditionAnswer;
+  appropriateTemperature: ConditionAnswer;
+  containerIntact: ConditionAnswer;
+  observations: string;
+  disposition: SpecimenDisposition;
+  confirmed: boolean;
+}
+
+export type ReceiptInput = Omit<
+  SpecimenReceipt,
+  "specimenRecordId" | "confirmed"
+>;
+
+export type ReceiptField = keyof ReceiptInput;
+export type ReceiptErrorPath = `specimenReceipt.${string}.${ReceiptField}`;
+export type ReceiptErrors = Partial<Record<ReceiptField, string>>;
 export interface SpecimenRecord {
   id: string;
   type: SpecimenType | null;
   dateCollected: string;
   dateSentToLab: string;
   status: "draft" | "collected" | "rejected";
+  specimenId?: string;
+  collectedBy?: string;
+  receipt?: SpecimenReceipt;
 }
 
 export interface SpecimenCollectionData {
@@ -30,14 +55,13 @@ export interface SpecimenCollectionData {
   specimensCollected: YesNo;
   dateCollected: string;
   dateSentToLab: string;
-  sampleTypes: SpecimenType[];
   coldChain: YesNo;
+  sampleTypes: SpecimenType[];
   transportMedia: TransportMedia[];
   otherTransportMedia: string;
   labResult: DiphtheriaLabResult;
   resultDate: string;
 }
-
 export interface PersonnelInformation {
   name: string;
   designation: string;
@@ -92,5 +116,5 @@ type FieldPaths<T> = {
 }[keyof T & string];
 
 export type FieldPath = FieldPaths<DiphtheriaLabFormData>;
-export type FormErrors = Partial<Record<FieldPath, string>>;
+export type FormErrors = Partial<Record<FieldPath | ReceiptErrorPath, string>>;
 export type FieldRequirements = Partial<Record<FieldPath, boolean>>;
