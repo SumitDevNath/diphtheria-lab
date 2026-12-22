@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 
 import { FORM_RULES } from "../constants/fieldRequirements";
+
 import {
   createInitialFormData,
   createSequelae,
@@ -10,6 +11,7 @@ import {
   DiphtheriaLabFormContext,
   type LabFormContextValue,
 } from "../hooks/useDiphtheriaLabForm";
+import { isFieldPath } from "../utils/applicability";
 
 import type {
   CaseContext,
@@ -68,6 +70,18 @@ function normalize(
 ): State {
   const specimen = data.specimenCollection;
 
+  if (specimen.specimensCollected !== "yes") {
+    for (const key of Object.keys(errors)) {
+      if (
+        key.startsWith("specimenCollection.") &&
+        key !== "specimenCollection.specimensCollected" &&
+        isFieldPath(key)
+      ) {
+        delete errors[key];
+      }
+    }
+  }
+
   if (!specimen.transportMedia.includes("other")) {
     specimen.otherTransportMedia = "";
     delete errors["specimenCollection.otherTransportMedia"];
@@ -125,7 +139,9 @@ function selectOutcomes<T extends string>(
 ): T[] {
   const unique = [...new Set(next)];
 
-  if (mode === "multiple") return unique;
+  if (mode === "multiple") {
+    return unique;
+  }
 
   const selected = unique.find((item) => !previous.includes(item)) ?? unique[0];
 
@@ -146,6 +162,7 @@ export function DiphtheriaLabFormProvider({
   );
 
   const [state, setState] = useState(() => structuredClone(initial));
+
   const followUpApplicable = caseContext.followUpApplicable ?? true;
 
   if (!followUpApplicable && Object.keys(state.errors).some(isFollowUp)) {
@@ -197,7 +214,10 @@ export function DiphtheriaLabFormProvider({
           const remaining = { ...prev.errors };
           delete remaining[path];
 
-          return { ...prev, errors: remaining };
+          return {
+            ...prev,
+            errors: remaining,
+          };
         });
       },
 

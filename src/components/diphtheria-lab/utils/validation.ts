@@ -9,17 +9,18 @@ import type {
 } from "../types/diphtheriaLab.types";
 
 import { isFieldApplicable, isFieldPath } from "./applicability";
+
 import { isDateBefore, isFutureDate, isValidDate } from "./dateUtils";
 
 const DATE_FIELDS: readonly FieldPath[] = [
-  "specimenCollection.dateCollected",
-  "specimenCollection.dateSentToLab",
   "specimenCollection.resultDate",
+
   "dischargeDetails.dischargeDate",
   "dischargeDetails.deathDate",
   "dischargeDetails.referralDate",
   "dischargeDetails.investigatedBy.date",
   "dischargeDetails.reportSentBy.date",
+
   "thirtyDayFollowUp.followUpDate",
   "thirtyDayFollowUp.deathDate",
   "thirtyDayFollowUp.followedUpBy.date",
@@ -30,8 +31,13 @@ function readPath(data: DiphtheriaLabFormData, path: FieldPath): unknown {
   let value: unknown = data;
 
   for (const segment of path.split(".")) {
-    if (typeof value !== "object" || value === null) return undefined;
-    if (!Object.hasOwn(value, segment)) return undefined;
+    if (typeof value !== "object" || value === null) {
+      return undefined;
+    }
+
+    if (!Object.hasOwn(value, segment)) {
+      return undefined;
+    }
 
     value = Reflect.get(value, segment);
   }
@@ -76,6 +82,7 @@ export function validateDiphtheriaLabForm(
   }
 
   if (
+    data.specimenCollection.specimensCollected === "yes" &&
     FORM_RULES.requireResultDateWhenNotProcessed &&
     data.specimenCollection.labResult === "not_processed" &&
     data.specimenCollection.resultDate.trim() === ""
@@ -106,22 +113,46 @@ export function validateDiphtheriaLabForm(
 
   const specimen = data.specimenCollection;
 
-  if (isDateBefore(specimen.dateSentToLab, specimen.dateCollected)) {
-    setError(
-      errors,
-      "specimenCollection.dateSentToLab",
-      "Date sent to the laboratory must not precede the collection date.",
-    );
-  }
+  if (specimen.specimensCollected === "yes") {
+    if (specimen.records.length === 0) {
+      setError(errors, "specimenCollection.records", "Add a specimen.");
+    }
 
-  const resultStartDate = specimen.dateSentToLab || specimen.dateCollected;
+    for (const record of specimen.records) {
+      if (
+        !record.type ||
+        !record.dateCollected ||
+        !record.dateSentToLab ||
+        !isValidDate(record.dateCollected) ||
+        !isValidDate(record.dateSentToLab) ||
+        isFutureDate(record.dateCollected) ||
+        isFutureDate(record.dateSentToLab) ||
+        isDateBefore(record.dateSentToLab, record.dateCollected)
+      ) {
+        setError(
+          errors,
+          "specimenCollection.records",
+          "Complete each specimen type and valid collection and sent dates in order.",
+        );
 
-  if (isDateBefore(specimen.resultDate, resultStartDate)) {
-    setError(
-      errors,
-      "specimenCollection.resultDate",
-      "Date of results must not precede specimen collection or dispatch.",
-    );
+        break;
+      }
+    }
+
+    if (
+      specimen.records.some((record) =>
+        isDateBefore(
+          specimen.resultDate,
+          record.dateSentToLab || record.dateCollected,
+        ),
+      )
+    ) {
+      setError(
+        errors,
+        "specimenCollection.resultDate",
+        "Date of results must not precede specimen collection or dispatch.",
+      );
+    }
   }
 
   const initialDate = caseContext?.initialInvestigationDate;

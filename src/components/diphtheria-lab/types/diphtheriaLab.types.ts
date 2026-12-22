@@ -17,13 +17,21 @@ export type DiphtheriaLabResult = OptionValue<typeof LAB_RESULTS> | null;
 export type DischargeOutcome = OptionValue<typeof DISCHARGE_OUTCOMES>;
 export type FollowUpOutcome = OptionValue<typeof FOLLOW_UP_OUTCOMES>;
 export type ClinicalSequela = OptionValue<typeof CLINICAL_SEQUELAE>;
+export interface SpecimenRecord {
+  id: string;
+  type: SpecimenType | null;
+  dateCollected: string;
+  dateSentToLab: string;
+  status: "draft" | "collected" | "rejected";
+}
 
 export interface SpecimenCollectionData {
+  records: SpecimenRecord[];
   specimensCollected: YesNo;
   dateCollected: string;
   dateSentToLab: string;
-  coldChain: YesNo;
   sampleTypes: SpecimenType[];
+  coldChain: YesNo;
   transportMedia: TransportMedia[];
   otherTransportMedia: string;
   labResult: DiphtheriaLabResult;
@@ -75,7 +83,6 @@ export interface CaseContext {
   followUpApplicable?: boolean;
 }
 
-// Each checkbox group has one path, regardless of the number of selections.
 type FieldPaths<T> = {
   [K in keyof T & string]: T[K] extends readonly unknown[]
     ? K

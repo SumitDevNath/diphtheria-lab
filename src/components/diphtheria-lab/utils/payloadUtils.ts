@@ -1,3 +1,4 @@
+import { createSpecimenCollection } from "../constants/initialValues";
 import type {
   CaseContext,
   ClinicalSequelae,
@@ -66,10 +67,18 @@ function cleanFollowUp(value: ThirtyDayFollowUpData): ThirtyDayFollowUpData {
 }
 
 function cleanSpecimen(value: SpecimenCollectionData): SpecimenCollectionData {
+  if (value.specimensCollected !== "yes") {
+    return {
+      ...createSpecimenCollection(),
+      specimensCollected: value.specimensCollected,
+    };
+  }
+
   const transportMedia = [...new Set(value.transportMedia)];
 
   return {
     ...value,
+    records: value.records.map((record) => ({ ...record })),
     sampleTypes: [...new Set(value.sampleTypes)],
     transportMedia,
     otherTransportMedia: transportMedia.includes("other")

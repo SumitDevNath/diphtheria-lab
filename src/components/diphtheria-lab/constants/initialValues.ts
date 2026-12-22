@@ -6,20 +6,29 @@ import type {
 } from "../types/diphtheriaLab.types";
 
 export function createPersonnel(): PersonnelInformation {
-  return { name: "", designation: "", signature: "", date: "" };
+  return {
+    name: "",
+    designation: "",
+    signature: "",
+    date: "",
+  };
 }
 
 export function createSequelae(): ClinicalSequelae {
-  return { selected: [], other: "" };
+  return {
+    selected: [],
+    other: "",
+  };
 }
 
 export function createSpecimenCollection(): SpecimenCollectionData {
   return {
     specimensCollected: null,
+    records: [],
     dateCollected: "",
     dateSentToLab: "",
-    coldChain: null,
     sampleTypes: [],
+    coldChain: null,
     transportMedia: [],
     otherTransportMedia: "",
     labResult: null,

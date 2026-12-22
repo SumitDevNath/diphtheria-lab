@@ -34,7 +34,9 @@ export function isFieldApplicable(
   caseContext?: CaseContext,
 ): boolean {
   if (path.startsWith("thirtyDayFollowUp.")) {
-    if (!isFollowUpApplicable(caseContext)) return false;
+    if (!isFollowUpApplicable(caseContext)) {
+      return false;
+    }
 
     const followUp = data.thirtyDayFollowUp;
 
@@ -64,6 +66,10 @@ export function isFieldApplicable(
     path !== "specimenCollection.specimensCollected"
   ) {
     const specimen = data.specimenCollection;
+
+    if (specimen.specimensCollected !== "yes") {
+      return false;
+    }
 
     if (path === "specimenCollection.otherTransportMedia") {
       return specimen.transportMedia.includes("other");
