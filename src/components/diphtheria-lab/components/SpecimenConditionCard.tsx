@@ -21,7 +21,7 @@ import {
 
 import { SAMPLE_TYPES } from "../constants/specimenConstants";
 import DateField from "../fields/DateField";
-import YesNoUnknownField from "../fields/YesNoUnknownField";
+import YesNoField from "../fields/YesNoField";
 import { useDiphtheriaLabForm } from "../hooks/useDiphtheriaLabForm";
 import type { SpecimenRecord } from "../types/diphtheriaLab.types";
 import {
@@ -90,9 +90,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
         },
         borderRadius: "16px",
         minWidth: 0,
-        "& .MuiFormLabel-asterisk": {
-          color: "error.main",
-        },
       }}
     >
       <Box
@@ -136,7 +133,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
               sm: "auto",
             },
             fontWeight: 700,
-            textTransform: "uppercase",
           }}
         />
       </Box>
@@ -227,7 +223,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             component="h4"
             sx={{
               mb: 1.5,
-
               fontWeight: 700,
             }}
           >
@@ -258,14 +253,15 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             }}
           >
             {CONDITION_QUESTIONS.map(({ key, label }) => (
-              <YesNoUnknownField
+              <YesNoField
                 key={key}
                 name={path(key)}
                 label={label}
+                appearance="checkbox"
                 value={receipt[key]}
                 required={RECEIPT_REQUIREMENTS[key].required}
-                allowUnknown={RECEIPT_REQUIREMENTS[key].allowUnknown}
                 readOnly={locked}
+                error={Boolean(error(key))}
                 helperText={error(key)}
                 onChange={(value) =>
                   updateReceipt(record.id, {
@@ -276,14 +272,16 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             ))}
           </Box>
 
+          {/* OBSERVATIONS */}
+
           <TextField
             label="Observations / Notes"
             name={path("observations")}
             multiline
             minRows={3}
             fullWidth
-            value={receipt.observations}
             required={receipt.disposition === "rejected"}
+            value={receipt.observations}
             onChange={(event) =>
               updateReceipt(record.id, {
                 observations: event.target.value,
@@ -303,10 +301,10 @@ export default function SpecimenConditionCard({ record, index }: Props) {
         </Box>
 
         <FormControl
-          component="fieldset"
           required
           disabled={locked}
           error={Boolean(error("disposition"))}
+          component="fieldset"
           sx={{
             minWidth: 0,
           }}
@@ -388,8 +386,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             onClick={() => confirmReceipt(record.id)}
             sx={{
               mt: 1.5,
-              textTransform: "none",
-              fontWeight: 600,
             }}
           >
             {receipt.confirmed ? "Receipt Confirmed" : "Confirm Receipt"}
@@ -398,10 +394,10 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           {!locked && !valid && (
             <Typography
               variant="body2"
-              color="text.secondary"
               sx={{
                 mt: 1,
               }}
+              color="text.secondary"
             >
               Complete the receipt date, required checks and disposition to
               confirm.

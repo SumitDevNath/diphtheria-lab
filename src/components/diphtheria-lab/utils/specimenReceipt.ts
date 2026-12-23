@@ -90,12 +90,14 @@ export function validateSpecimenReceipt(
   for (const { key } of CONDITION_QUESTIONS) {
     const rule = RECEIPT_REQUIREMENTS[key];
 
-    if (receipt[key] === null && rule.required) {
-      errors[key] = "Select an answer.";
-    }
+    const answer = receipt[key];
 
-    if (receipt[key] === "unknown" && !rule.allowUnknown) {
-      errors[key] = "Unknown is not permitted for this check.";
+    if (
+      (rule.required || answer !== null) &&
+      answer !== "yes" &&
+      answer !== "no"
+    ) {
+      errors[key] = "Select Yes or No.";
     }
   }
 
