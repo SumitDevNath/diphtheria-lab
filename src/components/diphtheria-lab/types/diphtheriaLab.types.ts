@@ -17,7 +17,7 @@ export type DiphtheriaLabResult = OptionValue<typeof LAB_RESULTS> | null;
 export type DischargeOutcome = OptionValue<typeof DISCHARGE_OUTCOMES>;
 export type FollowUpOutcome = OptionValue<typeof FOLLOW_UP_OUTCOMES>;
 export type ClinicalSequela = OptionValue<typeof CLINICAL_SEQUELAE>;
-export type ConditionAnswer = YesNo | "unknown";
+export type ConditionAnswer = YesNo;
 export type SpecimenDisposition = "accepted" | "rejected" | null;
 export interface SpecimenReceipt {
   specimenRecordId: string;
