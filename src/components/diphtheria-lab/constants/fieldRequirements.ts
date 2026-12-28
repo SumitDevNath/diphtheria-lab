@@ -1,8 +1,7 @@
 import type { FieldRequirements } from "../types/diphtheriaLab.types";
 
-// Provisional. Only applicable fields can be required. Omitted paths are optional.
+// Provisional. Omitted paths are optional.
 export const FIELD_REQUIREMENTS: Readonly<FieldRequirements> = {
-  "specimenCollection.otherTransportMedia": true,
   "dischargeDetails.sequelae.other": true,
   "thirtyDayFollowUp.sequelae.other": true,
 };

@@ -1,9 +1,7 @@
 import {
-  CONDITION_QUESTIONS,
   RECEIPT_FIELDS,
   RECEIPT_REQUIREMENTS,
 } from "../constants/specimenConditionConstants";
-
 import type {
   ReceiptErrorPath,
   ReceiptErrors,
@@ -11,17 +9,15 @@ import type {
   SpecimenReceipt,
   SpecimenRecord,
 } from "../types/diphtheriaLab.types";
-
 import { isDateBefore, isFutureDate, parseDate } from "./dateUtils";
 
 export function createSpecimenReceipt(id: string): SpecimenReceipt {
   return {
     specimenRecordId: id,
     dateReceived: "",
-    correctlyLabelled: null,
-    appropriateTransportMedium: null,
-    appropriateTemperature: null,
-    containerIntact: null,
+    transportMedia: [],
+    otherTransportMedia: "",
+    coldChain: null,
     observations: "",
     disposition: null,
     confirmed: false,
@@ -44,14 +40,13 @@ export function isReceiptErrorPath(path: string): path is ReceiptErrorPath {
 }
 
 export function hasReceiptActivity(receipt: SpecimenReceipt): boolean {
-  return (
+  return Boolean(
     receipt.confirmed ||
-    Boolean(
-      receipt.dateReceived ||
-      receipt.disposition ||
-      receipt.observations.trim() ||
-      CONDITION_QUESTIONS.some(({ key }) => receipt[key] !== null),
-    )
+    receipt.dateReceived ||
+    receipt.disposition ||
+    receipt.transportMedia.length > 0 ||
+    receipt.coldChain !== null ||
+    receipt.observations.trim(),
   );
 }
 
@@ -60,10 +55,7 @@ export function validateSpecimenReceipt(
   receipt: SpecimenReceipt,
 ): ReceiptErrors {
   const errors: ReceiptErrors = {};
-
-  if (!isDispatched(record)) {
-    return errors;
-  }
+  if (!isDispatched(record)) return errors;
 
   if (
     !parseDate(record.dateCollected) ||
@@ -87,18 +79,23 @@ export function validateSpecimenReceipt(
     errors.dateReceived = "Receipt must not precede collection or dispatch.";
   }
 
-  for (const { key } of CONDITION_QUESTIONS) {
-    const rule = RECEIPT_REQUIREMENTS[key];
+  if (
+    RECEIPT_REQUIREMENTS.transportMedia.required &&
+    receipt.transportMedia.length === 0
+  ) {
+    errors.transportMedia = "Select at least one transport medium.";
+  }
 
-    const answer = receipt[key];
+  if (RECEIPT_REQUIREMENTS.coldChain.required && receipt.coldChain === null) {
+    errors.coldChain = "Select Yes or No.";
+  }
 
-    if (
-      (rule.required || answer !== null) &&
-      answer !== "yes" &&
-      answer !== "no"
-    ) {
-      errors[key] = "Select Yes or No.";
-    }
+  if (
+    receipt.transportMedia.includes("other") &&
+    RECEIPT_REQUIREMENTS.otherTransportMedia.required &&
+    !receipt.otherTransportMedia.trim()
+  ) {
+    errors.otherTransportMedia = "Specify the other transport medium.";
   }
 
   if (receipt.disposition === null) {

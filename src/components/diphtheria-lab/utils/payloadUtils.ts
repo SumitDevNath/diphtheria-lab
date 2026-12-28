@@ -92,16 +92,23 @@ function cleanSpecimen(value: SpecimenCollectionData): SpecimenCollectionData {
     };
   }
 
-  const transportMedia = [...new Set(value.transportMedia)];
-
   return {
     ...value,
-    records: value.records.map((record) => structuredClone(record)),
+    records: value.records.map((record) => {
+      const clonedRecord = structuredClone(record);
+      const receipt = clonedRecord.receipt;
+
+      if (receipt) {
+        receipt.transportMedia = [...new Set(receipt.transportMedia)];
+
+        if (!receipt.transportMedia.includes("other")) {
+          receipt.otherTransportMedia = "";
+        }
+      }
+
+      return clonedRecord;
+    }),
     sampleTypes: [...new Set(value.sampleTypes)],
-    transportMedia,
-    otherTransportMedia: transportMedia.includes("other")
-      ? value.otherTransportMedia
-      : "",
   };
 }
 

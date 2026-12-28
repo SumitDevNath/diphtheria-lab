@@ -17,15 +17,16 @@ export type DiphtheriaLabResult = OptionValue<typeof LAB_RESULTS> | null;
 export type DischargeOutcome = OptionValue<typeof DISCHARGE_OUTCOMES>;
 export type FollowUpOutcome = OptionValue<typeof FOLLOW_UP_OUTCOMES>;
 export type ClinicalSequela = OptionValue<typeof CLINICAL_SEQUELAE>;
+
 export type ConditionAnswer = YesNo;
 export type SpecimenDisposition = "accepted" | "rejected" | null;
+
 export interface SpecimenReceipt {
   specimenRecordId: string;
   dateReceived: string;
-  correctlyLabelled: ConditionAnswer;
-  appropriateTransportMedium: ConditionAnswer;
-  appropriateTemperature: ConditionAnswer;
-  containerIntact: ConditionAnswer;
+  transportMedia: TransportMedia[];
+  otherTransportMedia: string;
+  coldChain: ConditionAnswer;
   observations: string;
   disposition: SpecimenDisposition;
   confirmed: boolean;
@@ -35,10 +36,10 @@ export type ReceiptInput = Omit<
   SpecimenReceipt,
   "specimenRecordId" | "confirmed"
 >;
-
 export type ReceiptField = keyof ReceiptInput;
 export type ReceiptErrorPath = `specimenReceipt.${string}.${ReceiptField}`;
 export type ReceiptErrors = Partial<Record<ReceiptField, string>>;
+
 export interface SpecimenRecord {
   id: string;
   type: SpecimenType | null;
@@ -55,13 +56,11 @@ export interface SpecimenCollectionData {
   specimensCollected: YesNo;
   dateCollected: string;
   dateSentToLab: string;
-  coldChain: YesNo;
   sampleTypes: SpecimenType[];
-  transportMedia: TransportMedia[];
-  otherTransportMedia: string;
   labResult: DiphtheriaLabResult;
   resultDate: string;
 }
+
 export interface PersonnelInformation {
   name: string;
   designation: string;

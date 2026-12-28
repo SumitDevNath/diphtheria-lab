@@ -13,15 +13,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
-import {
-  CONDITION_QUESTIONS,
-  RECEIPT_REQUIREMENTS,
-} from "../constants/specimenConditionConstants";
-
-import { SAMPLE_TYPES } from "../constants/specimenConstants";
+import { RECEIPT_REQUIREMENTS } from "../constants/specimenConditionConstants";
+import { SAMPLE_TYPES, TRANSPORT_MEDIA } from "../constants/specimenConstants";
 import DateField from "../fields/DateField";
 import YesNoField from "../fields/YesNoField";
+import CheckboxGroup from "../fields/CheckboxGroup";
+import TextInputField from "../fields/TextInputField";
 import { useDiphtheriaLabForm } from "../hooks/useDiphtheriaLabForm";
 import type { SpecimenRecord } from "../types/diphtheriaLab.types";
 import {
@@ -40,19 +37,15 @@ export default function SpecimenConditionCard({ record, index }: Props) {
     useDiphtheriaLabForm();
 
   const receipt = record.receipt ?? createSpecimenReceipt(record.id);
-
   const rejected =
     record.status === "rejected" ||
     (receipt.confirmed && receipt.disposition === "rejected");
-
   const locked = readOnly || receipt.confirmed || rejected;
-
   const status = rejected
     ? "Rejected"
     : receipt.confirmed
       ? "Accepted"
       : "Pending Review";
-
   const statusColor = rejected
     ? "error"
     : receipt.confirmed
@@ -62,20 +55,14 @@ export default function SpecimenConditionCard({ record, index }: Props) {
   const type =
     SAMPLE_TYPES.find(({ value }) => value === record.type)?.label ??
     "Specimen";
-
-  const title =
-    `${type.charAt(0).toUpperCase()}` +
-    `${type.slice(1)} — Specimen #${index + 1}`;
+  const title = `${type.charAt(0).toUpperCase()}${type.slice(1)} — Specimen #${index + 1}`;
 
   const path = (field: Parameters<typeof receiptPath>[1]) =>
     receiptPath(record.id, field);
-
   const error = (field: Parameters<typeof receiptPath>[1]) =>
     errors[path(field)];
-
   const valid =
     Object.keys(validateSpecimenReceipt(record, receipt)).length === 0;
-
   const dispositionName = path("disposition");
 
   return (
@@ -83,30 +70,15 @@ export default function SpecimenConditionCard({ record, index }: Props) {
       variant="outlined"
       component="article"
       aria-labelledby={`${record.id}-receipt-title`}
-      sx={{
-        p: {
-          xs: 2,
-          sm: 2.5,
-        },
-        borderRadius: "16px",
-        minWidth: 0,
-      }}
+      sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: "16px", minWidth: 0 }}
     >
       <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1,
-        }}
+        sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}
       >
         <Typography
           id={`${record.id}-receipt-title`}
           component="h3"
-          sx={{
-            fontSize: 18,
-            fontWeight: 700,
-          }}
+          sx={{ fontSize: 18, fontWeight: 700 }}
         >
           {title}
         </Typography>
@@ -114,13 +86,9 @@ export default function SpecimenConditionCard({ record, index }: Props) {
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{
-            overflowWrap: "anywhere",
-            minWidth: 0,
-          }}
+          sx={{ overflowWrap: "anywhere", minWidth: 0 }}
         >
-          {record.specimenId ? "Specimen ID" : "Record ID"}
-          {": "}
+          {record.specimenId ? "Specimen ID" : "Record ID"}:{" "}
           {record.specimenId || record.id}
         </Typography>
 
@@ -128,14 +96,10 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           label={`Status: ${status}`}
           color={statusColor}
           size="small"
-          sx={{
-            ml: {
-              sm: "auto",
-            },
-            fontWeight: 700,
-          }}
+          sx={{ ml: { sm: "auto" }, fontWeight: 700 }}
         />
       </Box>
+
       <Divider sx={{ my: 2 }} />
 
       <Box
@@ -146,12 +110,7 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, minmax(0, 1fr))",
-            md: `
-              minmax(0, 1fr)
-              minmax(0, 1fr)
-              minmax(0, 1.4fr)
-              minmax(0, 1.5fr)
-            `,
+            md: "minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.5fr)",
           },
         }}
       >
@@ -159,7 +118,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           <Typography variant="body2" color="text.secondary">
             Collection Date
           </Typography>
-
           <Typography>{record.dateCollected || "—"}</Typography>
         </Box>
 
@@ -167,7 +125,6 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           <Typography variant="body2" color="text.secondary">
             Sent to Lab
           </Typography>
-
           <Typography>{record.dateSentToLab || "—"}</Typography>
         </Box>
 
@@ -179,9 +136,7 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           readOnly={locked}
           minDate={record.dateSentToLab}
           onChange={(dateReceived) =>
-            updateReceipt(record.id, {
-              dateReceived,
-            })
+            updateReceipt(record.id, { dateReceived })
           }
           error={Boolean(error("dateReceived"))}
           helperText={error("dateReceived")}
@@ -193,12 +148,8 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           size="small"
           fullWidth
           slotProps={{
-            htmlInput: {
-              readOnly: true,
-            },
-            inputLabel: {
-              shrink: true,
-            },
+            htmlInput: { readOnly: true },
+            inputLabel: { shrink: true },
           }}
         />
       </Box>
@@ -214,31 +165,9 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           },
         }}
       >
-        <Box
-          sx={{
-            minWidth: 0,
-          }}
-        >
-          <Typography
-            component="h4"
-            sx={{
-              mb: 1.5,
-              fontWeight: 700,
-            }}
-          >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography component="h4" sx={{ mb: 1.5, fontWeight: 700 }}>
             Specimen Condition
-            {Object.values(RECEIPT_REQUIREMENTS).some(
-              ({ required }) => required,
-            ) && (
-              <Box
-                component="span"
-                sx={{
-                  color: "error.main",
-                }}
-              >
-                {" *"}
-              </Box>
-            )}
           </Typography>
 
           <Box
@@ -249,30 +178,55 @@ export default function SpecimenConditionCard({ record, index }: Props) {
               borderRadius: "20px",
               p: 1.5,
               display: "grid",
-              gap: 1.25,
+              gap: 1.5,
             }}
           >
-            {CONDITION_QUESTIONS.map(({ key, label }) => (
-              <YesNoField
-                key={key}
-                name={path(key)}
-                label={label}
-                appearance="checkbox"
-                value={receipt[key]}
-                required={RECEIPT_REQUIREMENTS[key].required}
-                readOnly={locked}
-                error={Boolean(error(key))}
-                helperText={error(key)}
-                onChange={(value) =>
-                  updateReceipt(record.id, {
-                    [key]: value,
-                  })
-                }
-              />
-            ))}
-          </Box>
+            <CheckboxGroup
+              label="Use of transport media?"
+              name={path("transportMedia")}
+              options={TRANSPORT_MEDIA}
+              value={receipt.transportMedia}
+              onChange={(transportMedia) =>
+                updateReceipt(record.id, {
+                  transportMedia,
+                  otherTransportMedia: transportMedia.includes("other")
+                    ? receipt.otherTransportMedia
+                    : "",
+                })
+              }
+              required={RECEIPT_REQUIREMENTS.transportMedia.required}
+              readOnly={locked}
+              error={Boolean(error("transportMedia"))}
+              helperText={error("transportMedia")}
+            />
 
-          {/* OBSERVATIONS */}
+            {receipt.transportMedia.includes("other") && (
+              <TextInputField
+                label="Other transport media, specify"
+                name={path("otherTransportMedia")}
+                value={receipt.otherTransportMedia}
+                onChange={(otherTransportMedia) =>
+                  updateReceipt(record.id, { otherTransportMedia })
+                }
+                required={RECEIPT_REQUIREMENTS.otherTransportMedia.required}
+                readOnly={locked}
+                error={Boolean(error("otherTransportMedia"))}
+                helperText={error("otherTransportMedia")}
+              />
+            )}
+
+            <YesNoField
+              label="Transported in cold chain (2°–8°C)?"
+              name={path("coldChain")}
+              value={receipt.coldChain}
+              onChange={(coldChain) => updateReceipt(record.id, { coldChain })}
+              required={RECEIPT_REQUIREMENTS.coldChain.required}
+              appearance="checkbox"
+              readOnly={locked}
+              error={Boolean(error("coldChain"))}
+              helperText={error("coldChain")}
+            />
+          </Box>
 
           <TextField
             label="Observations / Notes"
@@ -280,23 +234,15 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             multiline
             minRows={3}
             fullWidth
+            sx={{ mt: 2 }}
             required={receipt.disposition === "rejected"}
             value={receipt.observations}
             onChange={(event) =>
-              updateReceipt(record.id, {
-                observations: event.target.value,
-              })
+              updateReceipt(record.id, { observations: event.target.value })
             }
             error={Boolean(error("observations"))}
             helperText={error("observations")}
-            slotProps={{
-              htmlInput: {
-                readOnly: locked,
-              },
-            }}
-            sx={{
-              mt: 2,
-            }}
+            slotProps={{ htmlInput: { readOnly: locked } }}
           />
         </Box>
 
@@ -305,18 +251,12 @@ export default function SpecimenConditionCard({ record, index }: Props) {
           disabled={locked}
           error={Boolean(error("disposition"))}
           component="fieldset"
-          sx={{
-            minWidth: 0,
-          }}
+          sx={{ minWidth: 0 }}
         >
           <FormLabel
             component="legend"
             id={`${dispositionName}-label`}
-            sx={{
-              color: "text.primary",
-              fontWeight: 700,
-              mb: 1.5,
-            }}
+            sx={{ color: "text.primary", fontWeight: 700, mb: 1.5 }}
           >
             Final Disposition
           </FormLabel>
@@ -330,18 +270,15 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             }
             onChange={(_, value) => {
               if (value === "accepted" || value === "rejected") {
-                updateReceipt(record.id, {
-                  disposition: value,
-                });
+                updateReceipt(record.id, { disposition: value });
               }
             }}
-            sx={{
-              gap: 1.5,
-            }}
+            sx={{ gap: 1.5 }}
           >
             {(["accepted", "rejected"] as const).map((value) => {
               const selected = receipt.disposition === value;
               const color = value === "accepted" ? "success" : "error";
+
               return (
                 <FormControlLabel
                   key={value}
@@ -362,10 +299,7 @@ export default function SpecimenConditionCard({ record, index }: Props) {
                         ? "#EAF6EE"
                         : "#FDEEEE"
                       : "background.paper",
-
-                    "& .MuiFormControlLabel-label": {
-                      fontWeight: 500,
-                    },
+                    "& .MuiFormControlLabel-label": { fontWeight: 500 },
                   }}
                 />
               );
@@ -382,36 +316,22 @@ export default function SpecimenConditionCard({ record, index }: Props) {
             type="button"
             fullWidth
             variant="contained"
+            sx={{ mt: 1.5 }}
             disabled={locked || !valid}
             onClick={() => confirmReceipt(record.id)}
-            sx={{
-              mt: 1.5,
-            }}
           >
             {receipt.confirmed ? "Receipt Confirmed" : "Confirm Receipt"}
           </Button>
 
           {!locked && !valid && (
-            <Typography
-              variant="body2"
-              sx={{
-                mt: 1,
-              }}
-              color="text.secondary"
-            >
+            <Typography variant="body2" sx={{ mt: 1 }} color="text.secondary">
               Complete the receipt date, required checks and disposition to
               confirm.
             </Typography>
           )}
 
           {rejected && !receipt.confirmed && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{
-                mt: 1,
-              }}
-            >
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Previously rejected; no confirmed receipt assessment is available.
             </Typography>
           )}

@@ -1,7 +1,4 @@
 import { FIELD_REQUIREMENTS, FORM_RULES } from "../constants/fieldRequirements";
-
-import { RECEIPT_FIELDS } from "../constants/specimenConditionConstants";
-
 import type {
   CaseContext,
   DiphtheriaLabFormData,
@@ -9,21 +6,18 @@ import type {
   FieldRequirements,
   FormErrors,
 } from "../types/diphtheriaLab.types";
-
 import { isFieldApplicable, isFieldPath } from "./applicability";
-
-import { isDateBefore, isFutureDate, isValidDate } from "./dateUtils";
-
+import { RECEIPT_FIELDS } from "../constants/specimenConditionConstants";
 import {
   hasReceiptActivity,
   isDispatched,
   receiptPath,
   validateSpecimenReceipt,
 } from "./specimenReceipt";
+import { isDateBefore, isFutureDate, isValidDate } from "./dateUtils";
 
 const DATE_FIELDS: readonly FieldPath[] = [
   "specimenCollection.resultDate",
-
   "dischargeDetails.dischargeDate",
   "dischargeDetails.deathDate",
   "dischargeDetails.referralDate",
@@ -39,14 +33,8 @@ function readPath(data: DiphtheriaLabFormData, path: FieldPath): unknown {
   let value: unknown = data;
 
   for (const segment of path.split(".")) {
-    if (typeof value !== "object" || value === null) {
-      return undefined;
-    }
-
-    if (!Object.hasOwn(value, segment)) {
-      return undefined;
-    }
-
+    if (typeof value !== "object" || value === null) return undefined;
+    if (!Object.hasOwn(value, segment)) return undefined;
     value = Reflect.get(value, segment);
   }
 
@@ -54,18 +42,9 @@ function readPath(data: DiphtheriaLabFormData, path: FieldPath): unknown {
 }
 
 function isEmpty(value: unknown): boolean {
-  if (value === null || value === undefined) {
-    return true;
-  }
-
-  if (typeof value === "string") {
-    return value.trim() === "";
-  }
-
-  if (Array.isArray(value)) {
-    return value.length === 0;
-  }
-
+  if (value === null || value === undefined) return true;
+  if (typeof value === "string") return value.trim() === "";
+  if (Array.isArray(value)) return value.length === 0;
   return false;
 }
 
@@ -112,7 +91,6 @@ export function validateDiphtheriaLabForm(
 
   for (const path of DATE_FIELDS) {
     const value = readPath(data, path);
-
     if (
       typeof value !== "string" ||
       !isFieldApplicable(path, data, caseContext)
@@ -183,7 +161,6 @@ export function validateDiphtheriaLabForm(
 
     for (const field of RECEIPT_FIELDS) {
       const error = receiptErrors[field];
-
       if (error) {
         errors[receiptPath(record.id, field)] = error;
       }

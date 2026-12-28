@@ -71,10 +71,6 @@ export function isFieldApplicable(
       return false;
     }
 
-    if (path === "specimenCollection.otherTransportMedia") {
-      return specimen.transportMedia.includes("other");
-    }
-
     return true;
   }
 

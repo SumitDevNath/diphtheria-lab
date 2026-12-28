@@ -95,9 +95,11 @@ function normalize(
     }
   }
 
-  if (!specimen.transportMedia.includes("other")) {
-    specimen.otherTransportMedia = "";
-    delete errors["specimenCollection.otherTransportMedia"];
+  for (const record of specimen.records) {
+    if (record.receipt && !record.receipt.transportMedia.includes("other")) {
+      record.receipt.otherTransportMedia = "";
+      delete errors[receiptPath(record.id, "otherTransportMedia")];
+    }
   }
 
   const discharge = data.dischargeDetails;
