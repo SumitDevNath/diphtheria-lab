@@ -15,7 +15,7 @@ export function createSequelae(): ClinicalSequelae {
 
 export function createSpecimenCollection(): SpecimenCollectionData {
   return {
-    specimensCollected: null,
+    specimensCollected: "yes",
     records: [],
     dateCollected: "",
     dateSentToLab: "",

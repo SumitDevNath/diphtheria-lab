@@ -1,22 +1,21 @@
-import { useState, type SubmitEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Alert, Box } from "@mui/material";
 
 import { DiphtheriaLabFormProvider } from "../components/diphtheria-lab/context/DiphtheriaLabFormContext";
 import FormActions from "../components/diphtheria-lab/components/FormActions";
 import SpecimenCollectionSection from "../components/diphtheria-lab/sections/SpecimenCollectionSection";
 import SpecimenConditionSection from "../components/diphtheria-lab/sections/SpecimenConditionSection";
+import LabResultsSection from "../components/diphtheria-lab/sections/LabResultsSection";
 import DischargeDetailsSection from "../components/diphtheria-lab/sections/DischargeDetailsSection";
 import ThirtyDayFollowUpSection from "../components/diphtheria-lab/sections/ThirtyDayFollowUpSection";
 import { useDiphtheriaLabForm } from "../components/diphtheria-lab/hooks/useDiphtheriaLabForm";
 import { createDiphtheriaLabPayload } from "../components/diphtheria-lab/utils/payloadUtils";
 import { scrollToFirstError } from "../components/diphtheria-lab/utils/scrollToError";
 import { validateDiphtheriaLabForm } from "../components/diphtheria-lab/utils/validation";
-
 import type {
   CaseContext,
   DiphtheriaLabFormData,
 } from "../components/diphtheria-lab/types/diphtheriaLab.types";
-
 import type { DiphtheriaLabPayload } from "../components/diphtheria-lab/utils/payloadUtils";
 
 export interface DiphtheriaLabDemoPageProps {
@@ -41,20 +40,13 @@ interface FormContentsProps {
 function FormContents({ onSubmit }: FormContentsProps) {
   const { data, errors, caseContext, readOnly, setErrors } =
     useDiphtheriaLabForm();
-
   const [status, setStatus] = useState<SubmitStatus>("idle");
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (readOnly || status === "submitting") return;
 
-    if (readOnly || status === "submitting") {
-      return;
-    }
-
-    const nextErrors = validateDiphtheriaLabForm(data, {
-      caseContext,
-    });
-
+    const nextErrors = validateDiphtheriaLabForm(data, { caseContext });
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -64,7 +56,6 @@ function FormContents({ onSubmit }: FormContentsProps) {
     }
 
     const payload = createDiphtheriaLabPayload(data, caseContext);
-
     setStatus("submitting");
 
     try {
@@ -88,15 +79,8 @@ function FormContents({ onSubmit }: FormContentsProps) {
         width: "100%",
         maxWidth: 1008,
         mx: "auto",
-        px: {
-          xs: 1,
-          sm: 2,
-          md: 3,
-        },
-        py: {
-          xs: 1,
-          sm: 2,
-        },
+        px: { xs: 1, sm: 2, md: 3 },
+        py: { xs: 1, sm: 2 },
         display: "flex",
         flexDirection: "column",
         gap: 2,
@@ -105,6 +89,7 @@ function FormContents({ onSubmit }: FormContentsProps) {
     >
       <SpecimenCollectionSection />
       <SpecimenConditionSection />
+      <LabResultsSection />
       <DischargeDetailsSection />
       <ThirtyDayFollowUpSection />
 
